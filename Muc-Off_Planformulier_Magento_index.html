@@ -1,0 +1,590 @@
+<!-- ================================================================
+     MUC-OFF PLANFORMULIER — Magento CMS Block fragment
+     Plak dit COMPLEET in een CMS Block (WYSIWYG uit, of script-tag
+     toegestaan in Stores > Configuration > Content Management).
+     Scope de CSS-classes/IDs indien je dit block met andere content
+     op dezelfde pagina combineert, om naamconflicten te voorkomen.
+     ================================================================ -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+
+  :root{
+    --navy:#1A2B5E;
+    --navy-light:#26397a;
+    --red:#C8102E;
+    --red-dark:#a30d26;
+    --paper:#f5f6fa;
+    --line:#dde1ee;
+    --ink:#1c2333;
+    --muted:#6b7280;
+    --gold:#e8b923;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .topbar{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);
+    color:#fff;
+    padding:28px 32px 24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .topbar::after{
+    content:"";
+    position:absolute;
+    right:-60px; top:-60px;
+    width:220px; height:220px;
+    border-radius:50%;
+    background:var(--red);
+    opacity:.18;
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  h1{
+    margin:0 0 4px;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:.01em;
+  }
+  .sub{
+    font-size:13.5px;
+    color:#c9d1ea;
+    max-width:640px;
+    line-height:1.5;
+  }
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:24px 24px 140px;
+  }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    margin-bottom:20px;
+    overflow:hidden;
+  }
+  .card-head{
+    background:var(--navy);
+    color:#fff;
+    padding:11px 18px;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card-head .n{
+    background:var(--red);
+    color:#fff;
+    width:20px;height:20px;
+    border-radius:50%;
+    font-size:11px;
+    display:flex;align-items:center;justify-content:center;
+    flex:none;
+  }
+  .card-body{padding:18px;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px 20px;
+  }
+  @media (max-width:760px){ .grid{grid-template-columns:1fr;} }
+
+  label{
+    display:block;
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--navy);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    margin-bottom:5px;
+  }
+  input[type=text], input[type=date]{
+    width:100%;
+    padding:9px 10px;
+    border:1.5px solid var(--line);
+    border-radius:6px;
+    font-size:14px;
+    font-family:inherit;
+    color:var(--ink);
+    background:#fbfcfe;
+    transition:border-color .15s, background .15s;
+  }
+  input[type=text]:focus, input[type=date]:focus{
+    outline:none;
+    border-color:var(--navy);
+    background:#fff;
+  }
+
+  .table-scroll{
+    overflow-x:auto;
+  }
+  table{
+    border-collapse:collapse;
+    width:100%;
+    min-width:980px;
+    font-size:13px;
+  }
+  thead th{
+    background:var(--navy);
+    color:#fff;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    font-weight:700;
+    padding:10px 8px;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:2;
+  }
+  thead th.left{text-align:left;}
+  thead tr.months th{background:var(--navy-light);}
+  tbody td{
+    padding:8px;
+    border-bottom:1px solid var(--line);
+    text-align:center;
+    vertical-align:middle;
+  }
+  tbody td.desc{
+    text-align:left;
+    font-weight:600;
+    color:var(--ink);
+  }
+  tbody td.art{
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  tbody tr:nth-child(even){background:#fafbfd;}
+  tbody tr:hover{background:#f0f3fb;}
+  .price{color:var(--muted); font-variant-numeric:tabular-nums;}
+  .qty-input{
+    width:58px;
+    padding:6px 4px;
+    text-align:center;
+    border:1.5px solid var(--gold);
+    background:#fffdf4;
+    border-radius:5px;
+    font-size:13px;
+    font-family:inherit;
+    font-weight:700;
+    color:var(--navy);
+  }
+  .qty-input:focus{
+    outline:none;
+    border-color:var(--red);
+    background:#fff;
+  }
+  .row-total{
+    font-weight:800;
+    color:var(--navy);
+    font-variant-numeric:tabular-nums;
+  }
+  .row-eur{
+    font-weight:700;
+    color:var(--red-dark);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  tfoot td{
+    padding:12px 8px;
+    background:var(--navy);
+    color:#fff;
+    font-weight:800;
+    text-align:center;
+  }
+  tfoot td.desc{text-align:right; padding-right:14px;}
+
+  .legend{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    font-size:12px;
+    color:var(--muted);
+    padding:10px 18px 0;
+  }
+  .legend .dot{
+    display:inline-block;width:10px;height:10px;border-radius:2px;
+    background:#fffdf4;border:1.5px solid var(--gold);
+    margin-right:6px;vertical-align:-1px;
+  }
+
+  .footerbar{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    background:#fff;
+    border-top:1px solid var(--line);
+    box-shadow:0 -6px 24px rgba(26,43,94,.10);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    z-index:10;
+  }
+  .footer-stats{
+    display:flex;
+    gap:28px;
+  }
+  .stat .label{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .stat .value{
+    font-size:20px;
+    font-weight:800;
+    color:var(--navy);
+  }
+  .stat.eur .value{color:var(--red-dark);}
+  .btn-order{
+    background:var(--red);
+    color:#fff;
+    border:none;
+    padding:14px 26px;
+    font-size:14.5px;
+    font-weight:800;
+    letter-spacing:.02em;
+    border-radius:8px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    transition:background .15s, transform .1s;
+    text-transform:uppercase;
+  }
+  .btn-order:hover{background:var(--red-dark);}
+  .btn-order:active{transform:translateY(1px);}
+  .btn-order svg{width:17px;height:17px;flex:none;}
+
+  .toast{
+    position:fixed;
+    right:24px; bottom:96px;
+    background:var(--navy);
+    color:#fff;
+    padding:13px 18px;
+    border-radius:8px;
+    font-size:13.5px;
+    font-weight:600;
+    box-shadow:0 8px 24px rgba(0,0,0,.18);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    transform:translateY(12px);
+    opacity:0;
+    pointer-events:none;
+    transition:all .25s ease;
+    z-index:20;
+    max-width:320px;
+  }
+  .toast.show{transform:translateY(0); opacity:1;}
+  .toast .ok{color:#7CFC9B;font-weight:900;}
+  .err-msg{
+    font-size:12px;
+    color:var(--red-dark);
+    margin-top:6px;
+    display:none;
+  }
+  .err-msg.show{display:block;}
+  @media (max-width:760px){
+    .footerbar{flex-direction:column; align-items:stretch;}
+    .footer-stats{justify-content:space-between;}
+    .btn-order{justify-content:center;}
+  }
+
+</style>
+
+
+
+<div class="topbar">
+  <div class="eyebrow">AGU Groothandel &middot; Ambassadeurs</div>
+  <h1>Muc‑Off — Leveringsplan 2026</h1>
+  <div class="sub">Vul per product de gewenste aantallen per maand in. Onderaan vind je de lopende totalen; met &ldquo;Bestelling downloaden&rdquo; ontvang je een ingevuld Excel-planformulier, klaar om door te sturen.</div>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="card-head"><span class="n">1</span> Dealergegevens</div>
+    <div class="card-body">
+      <div class="grid">
+        <div>
+          <label for="dealer">Naam dealer</label>
+          <input type="text" id="dealer" placeholder="Bijv. Fietsenwinkel Janssen">
+        </div>
+        <div>
+          <label for="plaats">Plaats</label>
+          <input type="text" id="plaats" placeholder="Bijv. Zwolle">
+        </div>
+        <div>
+          <label for="datum">Datum</label>
+          <input type="date" id="datum">
+        </div>
+        <div>
+          <label for="dealernr">Dealernummer</label>
+          <input type="text" id="dealernr" placeholder="Bijv. NL00123">
+        </div>
+        <div>
+          <label for="orderref">Order referentie</label>
+          <input type="text" id="orderref" placeholder="Optioneel">
+        </div>
+        <div>
+          <label for="am">Accountmanager</label>
+          <input type="text" id="am" placeholder="Bijv. Carlo Pullens">
+        </div>
+      </div>
+      <div class="err-msg" id="dealerErr">Vul minimaal de naam van de dealer in voordat je bestelt.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="n">2</span> Gewenste levering per maand — aantallen per product</div>
+    <div class="legend"><span class="dot"></span> Gele velden zijn invulbaar. Totalen berekenen automatisch.</div>
+    <div class="card-body">
+      <div class="table-scroll">
+        <table id="orderTable">
+          <thead>
+            <tr>
+              <th class="left" rowspan="2">Artikelnummer</th>
+              <th class="left" rowspan="2">Omschrijving</th>
+              <th rowspan="2">Advies&shy;prijs (&euro;)</th>
+              <th rowspan="2">Actie&shy;prijs (&euro;)</th>
+              <th colspan="5">Aantallen per maand</th>
+              <th rowspan="2">Totaal<br>stuks</th>
+              <th rowspan="2">Totaal (&euro;)</th>
+            </tr>
+            <tr class="months">
+              <th>Direct</th><th>Juli</th><th>Augustus</th><th>September</th><th>Oktober</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+          <tfoot>
+            <tr>
+              <td class="desc" colspan="9">TOTAAL BESTELLING</td>
+              <td id="footStuks">0</td>
+              <td id="footEur">&euro; 0,00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footerbar">
+  <div class="footer-stats">
+    <div class="stat">
+      <div class="label">Totaal stuks</div>
+      <div class="value" id="barStuks">0</div>
+    </div>
+    <div class="stat eur">
+      <div class="label">Totaal bedrag</div>
+      <div class="value" id="barEur">&euro; 0,00</div>
+    </div>
+  </div>
+  <button class="btn-order" id="orderBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M6 10l6 6 6-6"/><path d="M4 20h16"/></svg>
+    Bestelling downloaden (Excel)
+  </button>
+</div>
+
+<div class="toast" id="toast"><span class="ok">✓</span><span id="toastMsg"></span></div>
+
+<script>
+const PRODUCTS = [
+  ["424600","Muc-Off Bike Cleaner Fietsreiniger 1 Liter",9.27,6.9525],
+  ["424635","Muc-Off Drivetrain Cleaner Kettingreiniger 500ML",12.76,9.57],
+  ["424621","Muc-Off Dry Lube Kettingolie 120ML",10.22,7.665],
+  ["290014","Muc-Off All Weather Lube 120ml",10.22,7.665],
+  ["424687","Muc-Off Wet Lube Kettingolie 120ML",10.22,7.665],
+  ["424608","Muc-Off Disc Brake Cleaner Schijfremreiniger 400ML",8.24,6.18],
+  ["424613","Muc-Off Chain Cleaner Kettingreiniger 400ML",6.74,5.055],
+  ["426671","Muc-Off Bike Protect Beschermspray 500ML",8.76,6.57],
+  ["449938","Muc-Off Puncture Plug Repair Kit",8.75,6.5625],
+  ["449840","Muc-Off MTB Tubeless Sealant 1L",23.35,17.5125],
+  ["449844","Muc-Off MTB Tubeless Sealant 140ML",6.59,4.9425],
+  ["424702","Muc-Off Drivetrain Cleaner Kettingreiniger 750ML",18.02,13.515],
+  ["424601","Muc-Off Bike Cleaner Fietsreiniger 5 Liter",26.79,20.0925],
+  ["424620","Muc-Off Dry Lube Kettingolie 50ML",5.13,3.8475],
+  ["290013","Muc-Off All Weather Lube 50ml",5.16,3.87],
+  ["424607","Muc-Off Silicon Shine 500ML",10.21,7.6575],
+  ["545251","Muc-Off Road & Gravel Tubeless Sealant 140ml",6.59,4.9425],
+  ["170533","Muc-Off Tubeless Ventiel Set 44mm Zwart",20.4,15.3],
+  ["170534","Muc-Off Tubeless Ventiel Set 60mm Zwart",20.4,15.3],
+];
+const MONTHS = ["direct","juli","augustus","september","oktober"];
+const MONTH_LABELS = ["Direct","Juli","Augustus","September","Oktober"];
+
+const tbody = document.getElementById('tbody');
+const fmtEur = n => "\u20ac " + n.toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+PRODUCTS.forEach((p, idx) => {
+  const [art, desc, advies, actie] = p;
+  const tr = document.createElement('tr');
+  tr.dataset.idx = idx;
+  let qtyCells = MONTHS.map(m =>
+    `<td><input type="number" min="0" step="1" class="qty-input" data-month="${m}" value="0" inputmode="numeric"></td>`
+  ).join('');
+  tr.innerHTML = `
+    <td class="art">${art}</td>
+    <td class="desc">${desc}</td>
+    <td class="price">${advies.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+    <td class="price">${actie.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+    ${qtyCells}
+    <td class="row-total" data-role="stuks">0</td>
+    <td class="row-eur" data-role="eur">${fmtEur(0)}</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+function recalc(){
+  let grandStuks = 0, grandEur = 0;
+  document.querySelectorAll('#tbody tr').forEach(tr => {
+    const idx = +tr.dataset.idx;
+    const actie = PRODUCTS[idx][3];
+    let stuks = 0;
+    tr.querySelectorAll('.qty-input').forEach(inp => {
+      stuks += Math.max(0, parseInt(inp.value, 10) || 0);
+    });
+    const eur = stuks * actie;
+    tr.querySelector('[data-role="stuks"]').textContent = stuks;
+    tr.querySelector('[data-role="eur"]').textContent = fmtEur(eur);
+    grandStuks += stuks;
+    grandEur += eur;
+  });
+  document.getElementById('footStuks').textContent = grandStuks;
+  document.getElementById('footEur').textContent = fmtEur(grandEur);
+  document.getElementById('barStuks').textContent = grandStuks;
+  document.getElementById('barEur').textContent = fmtEur(grandEur);
+}
+
+tbody.addEventListener('input', e => {
+  if (e.target.classList.contains('qty-input')) recalc();
+});
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 3800);
+}
+
+document.getElementById('orderBtn').addEventListener('click', () => {
+  const dealer = document.getElementById('dealer').value.trim();
+  const errEl = document.getElementById('dealerErr');
+  if (!dealer){
+    errEl.classList.add('show');
+    document.getElementById('dealer').focus();
+    document.getElementById('dealer').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  errEl.classList.remove('show');
+
+  const plaats = document.getElementById('plaats').value.trim();
+  const datum = document.getElementById('datum').value;
+  const dealernr = document.getElementById('dealernr').value.trim();
+  const orderref = document.getElementById('orderref').value.trim();
+  const am = document.getElementById('am').value.trim();
+
+  // Verzamel per-product data
+  const rows = PRODUCTS.map((p, idx) => {
+    const tr = document.querySelector(`#tbody tr[data-idx="${idx}"]`);
+    const qtys = {};
+    tr.querySelectorAll('.qty-input').forEach(inp => {
+      qtys[inp.dataset.month] = Math.max(0, parseInt(inp.value,10) || 0);
+    });
+    const totaalStuks = MONTHS.reduce((s,m) => s + qtys[m], 0);
+    const actie = p[3];
+    const priceCols = MONTHS.map(m => qtys[m] * actie);
+    const totaalEur = totaalStuks * actie;
+    return { art:p[0], desc:p[1], advies:p[2], actie, qtys, totaalStuks, priceCols, totaalEur };
+  });
+
+  const grandStuks = rows.reduce((s,r)=>s+r.totaalStuks,0);
+  const grandEurPerMonth = MONTHS.map((m,i)=> rows.reduce((s,r)=>s+r.priceCols[i],0));
+  const grandEur = rows.reduce((s,r)=>s+r.totaalEur,0);
+
+  // Bouw werkblad conform origineel Planformulier-formaat
+  const aoa = [];
+  aoa.push(["Muc-off Plan formulier"]);
+  aoa.push(["Gewenste levering per maand – aantallen in te vullen per product"]);
+  aoa.push(["DEALER GEGEVENS"]);
+  aoa.push(["Naam dealer", dealer, "", "", "", "", "", "Dealernummer", dealernr]);
+  aoa.push(["Plaats", plaats, "", "", "", "", "", "Order referentie", orderref]);
+  aoa.push(["Datum", datum, "", "", "", "", "", "Accountmanager", am]);
+  aoa.push([]);
+  aoa.push([]);
+  aoa.push(["Muc-Off – LEVERINGSPLAN  2026"]);
+  aoa.push(["Gewenste levering per maand – aantallen in te vullen per product"]);
+  aoa.push(["Artikelnummer","Omschrijving","Adviesprijs (€)","Actieprijs (€)","Direct","Juli","Augustus","September","Oktober","Totaal Stuks","Direct (€)","Juli (€)","Aug (€)","Sept (€)","Okt (€)","Totaal (€)"]);
+  aoa.push([]);
+  rows.forEach(r => {
+    aoa.push([
+      r.art, r.desc, r.advies, r.actie,
+      r.qtys.direct, r.qtys.juli, r.qtys.augustus, r.qtys.september, r.qtys.oktober,
+      r.totaalStuks,
+      r.priceCols[0], r.priceCols[1], r.priceCols[2], r.priceCols[3], r.priceCols[4],
+      r.totaalEur
+    ]);
+  });
+  aoa.push([
+    "TOTAAL","", "", "",
+    rows.reduce((s,r)=>s+r.qtys.direct,0),
+    rows.reduce((s,r)=>s+r.qtys.juli,0),
+    rows.reduce((s,r)=>s+r.qtys.augustus,0),
+    rows.reduce((s,r)=>s+r.qtys.september,0),
+    rows.reduce((s,r)=>s+r.qtys.oktober,0),
+    grandStuks,
+    grandEurPerMonth[0], grandEurPerMonth[1], grandEurPerMonth[2], grandEurPerMonth[3], grandEurPerMonth[4],
+    grandEur
+  ]);
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [
+    {wch:14},{wch:44},{wch:13},{wch:13},
+    {wch:9},{wch:9},{wch:10},{wch:11},{wch:9},
+    {wch:11},{wch:10},{wch:10},{wch:10},{wch:10},{wch:10},{wch:11}
+  ];
+  ws['!merges'] = [
+    {s:{r:0,c:0}, e:{r:0,c:15}},
+    {s:{r:1,c:0}, e:{r:1,c:15}},
+    {s:{r:2,c:0}, e:{r:2,c:15}},
+    {s:{r:8,c:0}, e:{r:8,c:15}},
+    {s:{r:9,c:0}, e:{r:9,c:15}},
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Planformulier");
+
+  const safeDealer = dealer.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g,'');
+  const fname = `Planformulier_Ambassadeurs_${safeDealer || 'dealer'}_${datum || 'ongedateerd'}.xlsx`;
+  XLSX.writeFile(wb, fname);
+
+  showToast(`Excel-bestelling gedownload als "${fname}".`);
+});
+
+recalc();
+</script>
+
+
